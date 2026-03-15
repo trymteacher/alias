@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alias – Begrepskort (Kap. 11: Nerver og hormoner)</title>
+<style>
+  :root { --bg:#0f172a; --card:#111827; --ink:#e5e7eb; --muted:#94a3b8; --accent:#22d3ee; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding: 2rem 1rem; background: linear-gradient(135deg,#22d3ee,#14b8a6); }
+  main { max-width:1000px; margin:auto; padding:1rem; }
+  .controls { display:flex; gap:.5rem; flex-wrap:wrap; margin:.5rem 0 1rem; }
+  input[type='search'] { flex:1; padding:.7rem 1rem; border-radius:12px; border:1px solid #334155; background:#0b1220; color:var(--ink); }
+  button { background:#14b8a6; color:#041312; border:none; padding:.7rem 1rem; border-radius:12px; font-weight:700; cursor:pointer; }
+  button.secondary { background:#0b1220; color:var(--ink); border:1px solid #334155; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+  .card { position:relative; perspective:1000px; height:170px; }
+  .inner { position:absolute; inset:0; transition: transform .6s; transform-style:preserve-3d; }
+  .card.flipped .inner { transform: rotateY(180deg); }
+  .face { position:absolute; inset:0; padding:1rem; border-radius:16px; background:var(--card); border:1px solid #1f2937; backface-visibility:hidden; box-shadow:0 10px 20px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; text-align:center; }
+  .back { transform: rotateY(180deg); background:#0b1120; }
+  .tag { position:absolute; top:.6rem; right:.6rem; background:#0ea5e9; color:white; border-radius:999px; padding:.1rem .5rem; font-size:.75rem; }
+  footer { color:#94a3b8; padding:2rem 1rem; }
+  .print-note { color:var(--muted); font-size:.9rem; }
+  @media print {
+    header, .controls, footer { display:none; }
+    body { background:white; color:black; }
+    .face, .back { box-shadow:none; border:1px solid #999; }
+    .card { break-inside: avoid; height: 200px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Alias: Begrepskort – Nerver og hormoner</h1>
+  <p>Klikk på et kort for å se forklaringen. Søk, bland, skriv ut eller filtrer.</p>
+</header>
+<main>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Søk i begreper..." />
+    <select id="filter" class="secondary">
+      <option value="alle">Alle</option>
+      <option value="nerve">Nerver</option>
+      <option value="hormon">Hormoner</option>
+      <option value="begge">Begge</option>
+    </select>
+    <button id="shuffle">Bland kort</button>
+    <button class="secondary" onclick="window.print()">Skriv ut</button>
+  </div>
+  <div id="grid" class="grid"></div>
+  <p class="print-note">Tips: Ved utskrift får hver side for- og bakside. Skriv ut <em>dobbeltsidig, vend på kortsiden</em> for å lage fysiske alias-kort.</p>
+</main>
+<footer>Kap. 11 i <em>Element</em> – laget for LK20. © 2026</footer>
+<script>
+const TERMS = [["Nervecelle (nevron)", "Spesialisert celle som sender og mottar signaler i nervesystemet."], ["Dendritt", "Forgrenede utløpere som tar imot signaler fra andre celler."], ["Akson", "Lang utløper som leder nerveimpulsen til neste celle."], ["Myelin", "Fettlag rundt aksonet som får impulser til å gå raskere."], ["Synapse", "Kontaktpunkt der signalstoffer overfører signal til neste celle."], ["Nevrotransmitter", "Kjemisk signalstoff i synapsen, f.eks. dopamin eller acetylkolin."], ["Reseptor", "Mottakermolekyl som binder et bestemt signal (hormon eller signalstoff)."], ["Sentralnervesystemet", "Hjerne og ryggmarg – kroppens kontrollsenter."], ["Perifert nervesystem", "Nerver utenfor hjerne og ryggmarg (sensoriske og motoriske)."], ["Autonomt nervesystem", "Styrer ubevisste funksjoner (sympatisk og parasympatisk)."], ["Refleks", "Rask og ubevisst respons som går via ryggmargen."], ["Sansecelle", "Registrerer påvirkning (lys, lyd, berøring osv.) og sender signaler inn."], ["Hormonsystem", "Kjertler som sender hormoner i blodet til målorganer."], ["Endokrin kjertel", "Kjertel som skiller ut hormoner i blodet (f.eks. hypofysen)."], ["Hormon", "Signalstoff som fraktes med blodet og påvirker celler med riktig reseptor."], ["Hypothalamus", "Hjernesenter som kobler nerve- og hormonsystemet og styrer hypofysen."], ["Hypofysen", "Overordnet kjertel som regulerer andre kjertler med hormoner."], ["Skjoldbruskkjertelen", "Kjertel på halsen som blant annet lager tyroksin (stoffskifte)."], ["Bukspyttkjertelen", "Kjertel som lager insulin og glukagon (blodsukker)."], ["Binyrer", "Kjertler på nyrene som lager adrenalin (marg) og kortisol (bark)."], ["Insulin", "Hormon som senker blodsukkeret ved å øke opptak i celler."], ["Glukagon", "Hormon som øker blodsukkeret ved å frigjøre glukose fra lever."], ["Adrenalin", "Hormon for rask stressrespons: øker puls og blodtrykk."], ["Kortisol", "Stresshormon som mobiliserer energi ved langvarig stress."], ["Homeostase", "Stabilt indre miljø (f.eks. jevnt blodsukker og temperatur)."], ["Negativ tilbakekobling", "Regulering der høy verdi hemmer videre produksjon."], ["Sympatisk nervesystem", "Aktiverer kroppen i stress (fight/flight)."], ["Parasympatisk nervesystem", "Roer ned kroppen (rest/digest)."], ["Målorgan", "Organ/celle som påvirkes fordi det har riktig reseptor."], ["Diabetes type 1", "Autoimmun sykdom med insulinmangel; må behandles med insulin."], ["Diabetes type 2", "Insulin virker dårlig (resistens) og blir etter hvert for lite."], ["Synaptisk spalte", "Mellomrommet mellom to celler i synapsen."], ["Aksjonspotensial", "Kortvarig elektrisk impuls langs aksonet."], ["Gliacelle", "Støttecelle i nervesystemet; lager bl.a. myelin."], ["Hormonhermer", "Stoff som etterligner hormon og kan forstyrre balansen."], ["Nevrohormon", "Hormon produsert av nerveceller (f.eks. i hypothalamus)."], ["Målreseptor", "Den spesifikke reseptoren et hormon passer til – som nøkkel i lås."], ["Sekresjon", "Utskillelse av stoffer, f.eks. hormoner fra en kjertel."], ["Fight-or-flight", "Kroppens akutte stressrespons styrt av sympatiske nerver og adrenalin."]].map(([term,def])=>({term,def,tag: (()=>{
+  const t = term.toLowerCase();
+  if(t.includes('hormon')||t.includes('kjertel')||['insulin','glukagon','adrenalin','kortisol','homeostase','tilbakekobling','hormonhermer','nevrohormon'].some(k=>t.includes(k))) return 'hormon';
+  if(t.includes('nerve')||t.includes('synapse')||t.includes('myelin')||t.includes('gliacelle')||t.includes('dendritt')||t.includes('akson')||t.includes('refleks')) return 'nerve';
+  return 'begge';
+})()}));
+
+let current = [...TERMS];
+
+function render(list){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  list.forEach(item=>{
+    const card = document.createElement('div');
+    card.className='card';
+    card.innerHTML = `
+      <div class="inner">
+        <div class="face front"><strong>${item.term}</strong><span class="tag">${item.tag}</span></div>
+        <div class="face back">${item.def}</div>
+      </div>`;
+    card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+    grid.appendChild(card);
+  });
+}
+
+render(current);
+
+document.getElementById('shuffle').addEventListener('click', ()=>{
+  current.sort(()=>Math.random()-0.5);
+  render(current);
+});
+
+document.getElementById('search').addEventListener('input', (e)=>{
+  const q = e.target.value.toLowerCase();
+  const filtered = TERMS.filter(x=>x.term.toLowerCase().includes(q)||x.def.toLowerCase().includes(q));
+  current = filtered;
+  render(filtered);
+});
+
+document.getElementById('filter').addEventListener('change', (e)=>{
+  const v = e.target.value;
+  current = v==='alle' ? [...TERMS] : TERMS.filter(x=>x.tag===v);
+  render(current);
+});
+</script>
+</body>
+</html>
